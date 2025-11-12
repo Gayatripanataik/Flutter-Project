@@ -1,0 +1,258 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(EQuizApp());
+}
+
+class EQuizApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'E-Quiz App',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        primarySwatch: Colors.indigo,
+        textTheme: const TextTheme(
+          bodyMedium: TextStyle(fontSize: 18),
+        ),
+      ),
+      home: HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.indigo[50],
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.quiz, color: Colors.indigo, size: 100),
+            const SizedBox(height: 20),
+            const Text(
+              "Welcome to E-Quiz App",
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 30),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.indigo,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15)),
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => QuizPage()),
+                );
+              },
+              child: const Text("Start Quiz",
+                  style: TextStyle(color: Colors.white, fontSize: 18)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class QuizPage extends StatefulWidget {
+  @override
+  State<QuizPage> createState() => _QuizPageState();
+}
+
+class _QuizPageState extends State<QuizPage> {
+  final List<Map<String, Object>> questions = [
+    {
+      'question': 'Which language is used to build Flutter apps?',
+      'answers': ['Java', 'Kotlin', 'Dart', 'Swift'],
+      'correct': 'Dart'
+    },
+    {
+      'question': 'Who developed Flutter?',
+      'answers': ['Apple', 'Microsoft', 'Google', 'Meta'],
+      'correct': 'Google'
+    },
+    {
+      'question': 'Which widget is used for layouts in Flutter?',
+      'answers': ['Text', 'Container', 'Column', 'Button'],
+      'correct': 'Column'
+    },
+  ];
+
+  int currentIndex = 0;
+  int score = 0;
+  bool answered = false;
+  String? selectedAnswer;
+
+  void checkAnswer(String answer) {
+    if (answered) return;
+    setState(() {
+      answered = true;
+      selectedAnswer = answer;
+      if (answer == questions[currentIndex]['correct']) {
+        score++;
+      }
+    });
+  }
+
+  void nextQuestion() {
+    if (currentIndex < questions.length - 1) {
+      setState(() {
+        currentIndex++;
+        answered = false;
+        selectedAnswer = null;
+      });
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ResultPage(score: score, total: questions.length),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var q = questions[currentIndex];
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("E-Quiz"),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LinearProgressIndicator(
+              value: (currentIndex + 1) / questions.length,
+              backgroundColor: Colors.grey[300],
+              color: Colors.indigo,
+            ),
+            const SizedBox(height: 20),
+            Text(
+              "Question ${currentIndex + 1} of ${questions.length}",
+              style: const TextStyle(fontSize: 18, color: Colors.black54),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              q['question'] as String,
+              style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.indigo),
+            ),
+            const SizedBox(height: 30),
+            ...(q['answers'] as List<String>).map((answer) {
+              bool isCorrect = answer == q['correct'];
+              bool isSelected = answer == selectedAnswer;
+              Color color = Colors.white;
+
+              if (answered) {
+                if (isSelected && isCorrect) {
+                  color = Colors.green[300]!;
+                } else if (isSelected && !isCorrect) {
+                  color = Colors.red[300]!;
+                } else if (isCorrect) {
+                  color = Colors.green[100]!;
+                }
+              }
+
+              return Container(
+                margin: const EdgeInsets.symmetric(vertical: 6),
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: color,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () => checkAnswer(answer),
+                  child: Text(
+                    answer,
+                    style: const TextStyle(fontSize: 18, color: Colors.black87),
+                  ),
+                ),
+              );
+            }),
+            const Spacer(),
+            ElevatedButton(
+              onPressed: answered ? nextQuestion : null,
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.indigo,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12))),
+              child: Text(
+                currentIndex == questions.length - 1
+                    ? "Finish Quiz"
+                    : "Next Question",
+                style: const TextStyle(color: Colors.white, fontSize: 18),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ResultPage extends StatelessWidget {
+  final int score;
+  final int total;
+  const ResultPage({super.key, required this.score, required this.total});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.indigo[50],
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.emoji_events, color: Colors.amber, size: 120),
+            const SizedBox(height: 30),
+            Text(
+              "Your Score",
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              "$score / $total",
+              style: const TextStyle(fontSize: 32, color: Colors.indigo),
+            ),
+            const SizedBox(height: 30),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.indigo,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15)),
+              ),
+              onPressed: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const HomePage()),
+                );
+              },
+              child: const Text("Play Again",
+                  style: TextStyle(color: Colors.white, fontSize: 18)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
